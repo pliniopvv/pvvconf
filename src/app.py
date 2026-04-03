@@ -23,13 +23,14 @@ class SysConfig():
     def __init__(self):
         if not os.path.exists('repository'):
             os.makedirs('repository')
-        modules = self._load_repository()
-        for module in modules:
-            logger.info(f"Loaded module: {module}")
+        self.modules = self._load_repository()
+        for module_name in self.modules:
+            logger.info(f"Loaded module: {module_name}")
 
     def _load_repository(self):
         return load_modules_from_folder('repository')
-    
+
 if __name__ == "__main__":
-    logger.info("Starting SysConfig application...")    
+    logger.info("Starting SysConfig application...")
     app = SysConfig()
+    logger.info("SysConfig application initialized successfully.")
