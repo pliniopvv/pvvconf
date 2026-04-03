@@ -1,5 +1,12 @@
 import os
+import sys
 import importlib.util
+from os import path
+from pathlib import Path
+
+root = Path(__file__).parent.parent.resolve()
+if str(root) not in sys.path:
+    sys.path.insert(0, str(root))
 
 import logging
 logging.basicConfig(level=logging.INFO)
@@ -28,9 +35,12 @@ class SysConfig():
             logger.info(f"Loaded module: {module_name}")
 
     def _load_repository(self):
-        return load_modules_from_folder('repository')
+        return load_modules_from_folder(path.join(root, 'repository'))
 
-if __name__ == "__main__":
+def main():
     logger.info("Starting SysConfig application...")
     app = SysConfig()
     logger.info("SysConfig application initialized successfully.")
+
+if __name__ == "__main__":
+    main()

@@ -4,7 +4,6 @@ from repository.GenericConfiguration import GenericConfiguration
 
 logger = logging.getLogger(__name__)
 
-
 class SdkmanConfiguration(GenericConfiguration):
     def __init__(self):
         super().__init__()
