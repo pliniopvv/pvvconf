@@ -4,6 +4,11 @@ import importlib.util
 from os import path
 from pathlib import Path
 
+from ppas import listar_repositorios, remover_repositorio, verificar_repositorios
+import typer
+
+app = typer.Typer()
+
 root = Path(__file__).parent.parent.resolve()
 if str(root) not in sys.path:
     sys.path.insert(0, str(root))
@@ -37,10 +42,29 @@ class SysConfig():
     def _load_repository(self):
         return load_modules_from_folder(path.join(root, 'repository'))
 
-def main():
+@app.command()
+def sysconfig():
     logger.info("Starting SysConfig application...")
-    app = SysConfig()
+    sys = SysConfig()
     logger.info("SysConfig application initialized successfully.")
 
+@app.command(name="apt-repos")
+def apt_repos():
+    repos = listar_repositorios()
+    problemas = verificar_repositorios(repos)
+    print("🔎 Repositórios analisados:", len(repos))
+    if problemas:
+        print("⚠️ Problemas encontrados:")
+        for url, erro in problemas:
+            print(f"- {url}: {erro}")
+
+        for url, _ in problemas:
+            remover_repositorio(url)
+    else:
+        print("✅ Todos os repositórios parecem acessíveis.")
+
+def main():
+    app()
+
 if __name__ == "__main__":
-    main()
+    app()
