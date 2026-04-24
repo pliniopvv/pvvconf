@@ -1,3 +1,4 @@
+import logging
 import os
 import sys
 import importlib.util
@@ -13,9 +14,9 @@ root = Path(__file__).parent.parent.resolve()
 if str(root) not in sys.path:
     sys.path.insert(0, str(root))
 
-import logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
 
 def load_modules_from_folder(folder_path):
     modules = {}
@@ -31,22 +32,39 @@ def load_modules_from_folder(folder_path):
             modules[module_name] = module
     return modules
 
+
 class SysConfig():
     def __init__(self):
+        self.modules = []
         if not os.path.exists('repository'):
             os.makedirs('repository')
         self.modules = self._load_repository()
         for module_name in self.modules:
             logger.info(f"Loaded module: {module_name}")
 
+    def install(self):
+        for module in self.modules:
+            logger.info(f"Installing {module}")
+            module.install()
+            logger.info(f"Finish install {module}")
+
+    def uninstall(self):
+        for module in self.modules:
+            logger.info(f"Uninstalling {module}")
+            module.uninstall()
+            logger.info(f"Finish install {module}")
+
     def _load_repository(self):
         return load_modules_from_folder(path.join(root, 'repository'))
+
 
 @app.command()
 def sysconfig():
     logger.info("Starting SysConfig application...")
     sys = SysConfig()
+    sys.install()
     logger.info("SysConfig application initialized successfully.")
+
 
 @app.command(name="apt-repos")
 def apt_repos():
@@ -63,8 +81,10 @@ def apt_repos():
     else:
         print("✅ Todos os repositórios parecem acessíveis.")
 
+
 def main():
     app()
+
 
 if __name__ == "__main__":
     app()
